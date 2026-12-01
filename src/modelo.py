@@ -45,5 +45,7 @@ with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.St
     prob.solve()
 
 print("=== MODELO BASE ===")
-print(f"Estado: {pulp.LpStatus[prob.status]}")
-print(f"Objetivo (Desviación total): {pulp.value(prob.objective)}")
+if pulp.value(prob.objective) is not None:
+    print(f"Estado: Optimo | Objetivo (Desviación total): {pulp.value(prob.objective)}")
+else:
+    print("Estado: Infeasible (No factible)")
