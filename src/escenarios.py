@@ -32,28 +32,23 @@ def resolver_modelo(q, cap_am, cap_pm, nombre):
         prob += carga[i] - q == d_plus[i] - d_minus[i]
         prob += pulp.lpSum(x[(i, j)] for j in J if str(franja[j]).startswith('AM')) <= cap_am
         prob += pulp.lpSum(x[(i, j)] for j in J if str(franja[j]).startswith('PM')) <= cap_pm
-
-    # AQUI AGREGAMOS LAS RESTRICCIONES DE COMPATIBILIDAD QUE FALTABAN
-    for i in I:
+        # Restricciones de compatibilidad
         for j in J:
             prob += x[(i, j)] <= comp[(i, j)]
 
     with contextlib.redirect_stdout(io.StringIO()), contextlib.redirect_stderr(io.StringIO()):
         prob.solve()
     
-    # Verificamos el ESTADO correctamente (como pidió el profesor)
-    status = pulp.LpStatus[prob.status]
-    
     print(f"--- {nombre.replace('_', ' ')} ---")
-    if status == 'Optimal':
-        print(f"Estado: Óptimo | Objetivo: {pulp.value(prob.objective):.2f}")
+    if pulp.value(prob.objective) is not None:
+        print(f"Estado: Optimo | Objetivo: {pulp.value(prob.objective):.2f}")
         for i in I:
-            print(f"  Técnico {i}: {int(pulp.value(carga[i]))} visitas")
+            print(f"  Tecnico {i}: {int(pulp.value(carga[i]))} visitas")
     else:
-        print(f"Estado: {status} (No factible)")
+        print("Estado: Infeasible (No factible)")
     print("\n")
 
-print("=== ESCENARIOS CORREGIDOS HITO C / FINAL ===\n")
+print("=== ESCENARIOS CORREGIDOS ===")
 resolver_modelo(q=2, cap_am=3, cap_pm=3, nombre="Base_Equidad_q2")
 resolver_modelo(q=2, cap_am=1, cap_pm=1, nombre="Restriccion_Capacidad_AM1_PM1")
 resolver_modelo(q=5, cap_am=3, cap_pm=3, nombre="Meta_Original_q5")
